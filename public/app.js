@@ -9,6 +9,8 @@
 
 const CATEGORIES = ["fruit", "flower", "vegetable", "spice", "forestry", "scheme"];
 const CATEGORY_EMOJI = { fruit: "🍎", flower: "🌸", vegetable: "🥦", spice: "🌶️", forestry: "🌳", scheme: "📜" };
+// One picture per month for the home screen (season / main festival).
+const SEASON_EMOJI = ["❄️", "🌸", "🌼", "☀️", "🥭", "🌦️", "🌧️", "🌱", "🌾", "🪔", "🍂", "🌫️"];
 const WORDS_PER_MINUTE = 140; // a calm Hindi narration pace
 
 const STRINGS = {
@@ -228,16 +230,12 @@ function renderHome(page) {
   for (let m = 1; m <= 12; m++) {
     const hindu = state.knowledge.calendar.hinduMonths?.[m];
     grid.append(el("a", { className: `month-tile${m === currentMonth ? " current" : ""}`, href: `#m-${m}` },
-      el("div", { className: "month-tile-head" },
-        el("strong", { textContent: t().months[m - 1] }),
-        m === currentMonth && el("span", { className: "badge", textContent: t().thisMonth })),
-      hindu && el("small", { className: "hindu", textContent: hindu }),
-      el("ul", { className: "month-items" }, ...CATEGORIES.map((cat) => {
-        const item = featuredItem(m, cat);
-        return el("li", { dataset: { cat } },
-          el("span", { className: "emoji", textContent: item?.emoji ?? CATEGORY_EMOJI[cat] }),
-          el("span", { textContent: item?.name ?? "—" }));
-      }))));
+      m === currentMonth && el("span", { className: "badge", textContent: t().thisMonth }),
+      el("span", { className: "month-icon", ariaHidden: "true" },
+        el("span", { className: "month-icon-top" }),
+        el("span", { className: "month-icon-emoji", textContent: SEASON_EMOJI[m - 1] })),
+      el("strong", { textContent: t().months[m - 1] }),
+      hindu && el("small", { className: "hindu", textContent: hindu })));
   }
   page.append(grid);
 
