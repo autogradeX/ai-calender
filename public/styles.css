@@ -383,7 +383,9 @@ dialog form { display: flex; flex-direction: column; gap: 10px; }
   .month-icon { width: 58px; height: 58px; }
   .month-icon-top { height: 13px; }
   .month-icon-emoji { font-size: 28px; }
-  .category-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .category-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .cat-tile[data-cat="natural"] { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 10px; padding: 8px; border-color: color-mix(in srgb, var(--natural) 40%, transparent); }
+  .cat-tile[data-cat="natural"] .label { font-size: 14px; }
   .cat-tile .label { font-size: 12px; }
   .jump-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .page-head h1 { font-size: 24px; }
