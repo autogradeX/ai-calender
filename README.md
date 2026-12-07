@@ -1,23 +1,20 @@
-# किसान AI कैलेंडर · Kisan AI Calendar
+# किसान मासिक सलाह · Kisan Monthly Guide
 
-A farm calendar for horticulture growers, modelled on the 2026 wall calendar of **महात्मा गांधी उद्यानिकी एवं वानिकी विश्वविद्यालय, दुर्ग** (Mahatma Gandhi University of Horticulture and Forestry, Durg; [mguvv.ac.in](https://www.mguvv.ac.in)), with an AI assistant powered by Azure OpenAI, **किसान साथी (Kisan Saathi)**, that turns crop knowledge into dated tasks on the farmer's calendar.
+A month-by-month horticulture guide for farmers, modelled on the 2026 wall calendar of **महात्मा गांधी उद्यानिकी एवं वानिकी विश्वविद्यालय, दुर्ग** (Mahatma Gandhi University of Horticulture and Forestry, Durg; [mguvv.ac.in](https://www.mguvv.ac.in)).
 
-It covers the same six areas as the wall calendar's QR row: **फल** (fruits), **फूल** (flowers), **सब्जी** (vegetables), **मसाले** (spices), **वानिकी** (forestry) and **सरकारी योजनाएं** (government schemes).
+Every month features one item in each of the wall calendar's six areas: **फल** (fruits), **फूल** (flowers), **सब्जी** (vegetables), **मसाले** (spices), **वानिकी** (forestry) and **सरकारी योजनाएं** (government schemes). Each of the 72 items has a ready-to-record **1–2 minute Hindi video script**.
 
-## How the AI calendar helps farmers
+## What the site does
 
-| Need | What the app does |
+| Page | What it shows |
 |---|---|
-| "What should I do on my farm this month?" | Each month shows Chhattisgarh-specific work for fruits, flowers, vegetables, spices and forestry, plus a featured crop. One tap adds a task to the calendar or asks the AI for details. |
-| "Plan my whole crop" | **🌱 फसल योजना (Crop plan):** enter crop, sowing/transplanting date, area and district. Kisan Saathi schedules land preparation, nursery, transplanting, fertilizer doses, irrigation, weeding, pest checks and harvest as dated tasks, with doses in the notes. |
-| Questions in their own words | Chat in Hindi, Chhattisgarhi or English. Replies come in the farmer's language. |
-| Low literacy / small phones | 🎤 voice input (Hindi speech recognition) and 🔈 read-aloud replies, large dates. |
-| Use it like a phone app | Installable PWA with an **📲 ऐप इंस्टॉल करें** button, home-screen icon, full-screen app with bottom tabs (कैलेंडर · कृषि कार्य · किसान साथी · योजनाएं), swipe between months, and offline viewing of saved tasks and advice. |
-| Government support | Scheme cards (MIDH, PMKSY drip/sprinkler, PMFBY, PM-KISAN, KCC, Soil Health Card, National Bamboo Mission, e-NAM, PM-KUSUM, AIF) with portal links, "Ask AI" and "+ Reminder". The assistant is told not to invent amounts or deadlines. |
-| Mistakes by the AI | Every AI change shows what was added, changed or removed, with a one-tap **↶ वापस लें (Undo)**. |
-| Festivals and holidays | Public holidays in red and optional holidays in bold, listed under the month as on the printed calendar. The assistant warns when a task falls on one. |
+| Home (`/`) | 12 month tiles with that month's six featured items; the current month is highlighted. Category buttons open the year-long list for one category. |
+| Month (`/#m-10`) | The six items for that month, each with its video script: title, opening, narration, ending, on-screen text points and suggested shots. Buttons: **🔊 सुनें** (read aloud with the browser's free Hindi voice), **📋 कॉपी** (copy the whole script) and, for schemes, the official portal. Below: the month's main farm work. |
+| Category (`/#c-fruit`) | The same scripts for one category across all 12 months, so a video series can be planned. |
 
-The interface is Hindi-first with an English toggle, and follows the printed calendar: year badge, Hindi month name with the Hindu months (e.g. अक्टूबर: आश्विन - कार्तिक), रवि…शनि weekday row with weekends in red, the "प्रकृति की पाठशाला - द ग्रीन पॉडकास्ट" strip and the university footer.
+Deep links open one script directly, e.g. `/#m-10-fruit` or `/#c-scheme-6`. The **🤖 AI सलाह** button opens [krishisakhi.com](https://krishisakhi.com), where the AI chat lives. The site is an installable PWA (📲 button) and works offline once opened.
+
+The older calendar/AI-assistant API (`/api/events`, `/api/assistant`) is still in `server.js` but is no longer used by the page.
 
 ## Getting started
 
@@ -94,6 +91,7 @@ The farm knowledge lives in plain JSON under `knowledge/` so university staff ca
   - **Podcast/QR links** all point to https://mguvv.ac.in/info/ for now. Replace them with the exact targets of the six QR codes.
 - `knowledge/advisory.json`: month-by-month work for each category for the Chhattisgarh plains. Each month also has a `featured` crop per category (and a scheme id for सरकारी योजनाएं), shown on the banner for the selected category. This is general starter advice; MGUVV scientists should review it and add varieties, doses and local timings.
 - `knowledge/schemes.json`: scheme names, short benefits and official portals.
+- `knowledge/video-scripts.json`: the 72 video scripts, `months["1".."12"][category]` = `{ title, hook, script[], closing, points[], shots[] }`. Written as a starter draft (organic/IPM advice, no pesticide doses, no invented scheme amounts or dates). Have MGUVV scientists check them before recording.
 
 The assistant receives this month's and next month's advice, upcoming holidays and the scheme list with every request, so edits there flow into its answers.
 

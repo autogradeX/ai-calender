@@ -1,6 +1,6 @@
 // Service worker: makes the app installable and usable offline.
 // Bump VERSION whenever app files change so phones pick up the new version.
-const VERSION = "v3";
+const VERSION = "v4";
 const SHELL_CACHE = `shell-${VERSION}`;
 const DATA_CACHE = `data-${VERSION}`;
 
@@ -16,7 +16,7 @@ const SHELL = [
 ];
 
 // Read-only API data the farmer should still see without a network.
-const OFFLINE_API = ["/api/knowledge", "/api/events"];
+const OFFLINE_API = ["/api/knowledge"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

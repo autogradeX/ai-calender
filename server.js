@@ -21,6 +21,7 @@ const KNOWLEDGE = {
   calendar: await readKnowledge("calendar-2026.json"),
   advisory: await readKnowledge("advisory.json"),
   schemes: await readKnowledge("schemes.json"),
+  videos: await readKnowledge("video-scripts.json"),
 };
 
 const MIME = {
