@@ -25,9 +25,15 @@ const STRINGS = {
       fruit: "इस माह का फल", flower: "इस माह का फूल", vegetable: "इस माह की सब्जी",
       spice: "इस माह का मसाला", forestry: "इस माह (वानिकी)", scheme: "इस माह की योजना",
     },
+    natural: "प्राकृतिक कीटनाशक",
+    naturalTitle: "प्राकृतिक कीटनाशक: घर पर बनाएं, खेत में अपनाएं",
+    naturalHint: "नीम, गौमूत्र, छाछ और ट्रैप से कीट-रोग की रोकथाम। हर उपाय की 1-2 मिनट की वीडियो स्क्रिप्ट।",
+    naturalSafety: "सावधानी: छिड़काव करते समय दस्ताने और मास्क पहनें, पहले कुछ पौधों पर परखें, और ज़्यादा प्रकोप में कृषि विज्ञान केंद्र या उद्यान विभाग से सलाह लें।",
+    ingredients: "सामग्री",
     homeTitle: "माह चुनें",
     homeHint: "किसी माह पर क्लिक करें: हर श्रेणी की 1-2 मिनट की वीडियो स्क्रिप्ट मिलेगी।",
     byCategory: "श्रेणी के अनुसार देखें",
+    home: "← होम",
     thisMonth: "इस माह",
     allMonths: "← सभी माह",
     prevMonth: "‹ पिछला माह",
@@ -71,9 +77,15 @@ const STRINGS = {
       fruit: "Fruit of the month", flower: "Flower of the month", vegetable: "Vegetable of the month",
       spice: "Spice of the month", forestry: "Forestry this month", scheme: "Scheme of the month",
     },
+    natural: "Natural pesticides",
+    naturalTitle: "Natural pesticides: make at home, use in the field",
+    naturalHint: "Pest and disease control with neem, cow urine, buttermilk and traps. A 1-2 minute video script for each.",
+    naturalSafety: "Caution: wear gloves and a mask while spraying, test on a few plants first, and for a heavy attack ask the Krishi Vigyan Kendra or horticulture department.",
+    ingredients: "Ingredients",
     homeTitle: "Choose a month",
     homeHint: "Click a month to get a 1-2 minute video script for every category.",
     byCategory: "View by category",
+    home: "← Home",
     thisMonth: "This month",
     allMonths: "← All months",
     prevMonth: "‹ Previous",
@@ -146,13 +158,13 @@ const scriptFor = (month, cat) => state.knowledge.videos?.months?.[month]?.[cat]
 const spokenText = (s) => [s.hook, ...s.script, s.closing].join("\n\n");
 const wordCount = (s) => spokenText(s).split(/\s+/).filter(Boolean).length;
 
-function scriptAsText(month, cat, s) {
-  const item = featuredItem(month, cat);
+function scriptAsText(context, s) {
   const h = STRINGS.hi;
   return [
     `${s.title}`,
-    `(${h.months[month - 1]} · ${h.categories[cat]} · ${item?.name ?? ""})`,
+    `(${context})`,
     "",
+    ...(s.ingredients?.length ? [`[${h.ingredients}]`, ...s.ingredients.map((p) => `• ${p}`), ""] : []),
     `[${h.hook}]`, s.hook, "",
     `[${h.script}]`, ...s.script.flatMap((p) => [p, ""]),
     `[${h.closing}]`, s.closing, "",
@@ -169,6 +181,8 @@ function parseRoute() {
   if (m && +m[1] >= 1 && +m[1] <= 12) return { page: "month", month: +m[1], open: CATEGORIES.includes(m[2]) ? m[2] : null };
   m = hash.match(/^c-([a-z]+)(?:-(\d{1,2}))?$/);
   if (m && CATEGORIES.includes(m[1])) return { page: "category", cat: m[1], open: m[2] ? +m[2] : null };
+  m = hash.match(/^natural(?:-([a-z-]+))?$/);
+  if (m) return { page: "natural", open: m[1] ?? null };
   return { page: "home" };
 }
 
@@ -197,6 +211,7 @@ function render({ scroll = true } = {}) {
   const route = parseRoute();
   if (route.page === "month") renderMonthPage(page, route);
   else if (route.page === "category") renderCategoryPage(page, route);
+  else if (route.page === "natural") renderNaturalPage(page, route);
   else renderHome(page);
 
   const target = route.open != null && document.getElementById(`card-${route.open}`);
@@ -211,10 +226,13 @@ function podcastLink(cat) {
 }
 
 function categoryChips(active) {
-  return el("div", { className: "category-row" }, ...CATEGORIES.map((cat) =>
-    el("a", { className: `cat-tile${cat === active ? " active" : ""}`, href: `#c-${cat}`, dataset: { cat } },
-      el("span", { className: "emoji", textContent: CATEGORY_EMOJI[cat] }),
-      el("span", { className: "label", textContent: t().categories[cat] }))));
+  const tile = (href, cat, emoji, label) =>
+    el("a", { className: `cat-tile${cat === active ? " active" : ""}`, href, dataset: { cat } },
+      el("span", { className: "emoji", textContent: emoji }),
+      el("span", { className: "label", textContent: label }));
+  return el("div", { className: "category-row" },
+    ...CATEGORIES.map((cat) => tile(`#c-${cat}`, cat, CATEGORY_EMOJI[cat], t().categories[cat])),
+    tile("#natural", "natural", "🌿", t().natural));
 }
 
 function renderHome(page) {
@@ -225,6 +243,10 @@ function renderHome(page) {
         el("h1", { textContent: t().homeTitle }),
         el("p", { textContent: t().homeHint }))),
   );
+
+  page.append(el("section", { className: "by-category" },
+    el("div", { className: "section-head" }, el("h2", { textContent: t().byCategory }), podcastLink("fruit")),
+    categoryChips(null)));
 
   const grid = el("div", { className: "month-grid" });
   for (let m = 1; m <= 12; m++) {
@@ -238,15 +260,11 @@ function renderHome(page) {
       hindu && el("small", { className: "hindu", textContent: hindu })));
   }
   page.append(grid);
-
-  page.append(el("section", { className: "by-category" },
-    el("div", { className: "section-head" }, el("h2", { textContent: t().byCategory }), podcastLink("fruit")),
-    categoryChips(null)));
 }
 
-function pageHead(title, subtitle, back = true) {
+function pageHead(title, subtitle, backLabel = t().allMonths) {
   return el("div", { className: "page-head" },
-    back && el("a", { className: "btn small", href: "#", textContent: t().allMonths }),
+    el("a", { className: "btn small", href: "#", textContent: backLabel }),
     el("h1", { textContent: title }),
     subtitle && el("p", { className: "sub", textContent: subtitle }));
 }
@@ -271,7 +289,7 @@ function renderMonthPage(page, { month, open }) {
 
   if (t().scriptLang) page.append(el("p", { className: "note", textContent: t().scriptLang }));
   for (const cat of CATEGORIES) {
-    page.append(scriptCard(month, cat, {
+    page.append(monthCard(month, cat, {
       id: `card-${cat}`,
       label: t().featured[cat],
       open: open ? open === cat : true,
@@ -281,11 +299,11 @@ function renderMonthPage(page, { month, open }) {
 }
 
 function renderCategoryPage(page, { cat, open }) {
-  page.append(pageHead(t().categoryTitle(t().categories[cat]), null));
+  page.append(pageHead(t().categoryTitle(t().categories[cat]), null, t().home));
   page.append(categoryChips(cat));
   if (t().scriptLang) page.append(el("p", { className: "note", textContent: t().scriptLang }));
   for (let m = 1; m <= 12; m++) {
-    page.append(scriptCard(m, cat, {
+    page.append(monthCard(m, cat, {
       id: `card-${m}`,
       label: t().months[m - 1] + (m === currentMonth ? ` · ${t().thisMonth}` : ""),
       open: open === m,
@@ -293,9 +311,37 @@ function renderCategoryPage(page, { cat, open }) {
   }
 }
 
-function scriptCard(month, cat, { id, label, open }) {
+function renderNaturalPage(page, { open }) {
+  page.append(pageHead(t().naturalTitle, t().naturalHint, t().home));
+  page.append(categoryChips("natural"));
+  page.append(el("p", { className: "safety", textContent: t().naturalSafety }));
+  if (t().scriptLang) page.append(el("p", { className: "note", textContent: t().scriptLang }));
+  for (const n of state.knowledge.natural?.items ?? []) {
+    const name = state.lang === "hi" ? n.hi : n.en;
+    page.append(scriptCard({
+      item: { emoji: n.emoji, name },
+      s: n,
+      cat: "natural",
+      id: `card-${n.id}`,
+      label: n.useHi,
+      open: open === n.id,
+      context: `${STRINGS.hi.natural} · ${n.hi}`,
+    }));
+  }
+}
+
+function monthCard(month, cat, opts) {
   const item = featuredItem(month, cat);
-  const s = scriptFor(month, cat);
+  return scriptCard({
+    ...opts,
+    item,
+    s: scriptFor(month, cat),
+    cat,
+    context: `${STRINGS.hi.months[month - 1]} · ${STRINGS.hi.categories[cat]} · ${item?.name ?? ""}`,
+  });
+}
+
+function scriptCard({ item, s, cat, id, label, open, context }) {
   const card = el("details", { className: "script-card", id, open, dataset: { cat } });
 
   card.append(el("summary", {},
@@ -314,6 +360,9 @@ function scriptCard(month, cat, { id, label, open }) {
   const words = wordCount(s);
   const minutes = Math.round((words / WORDS_PER_MINUTE) * 10) / 10;
   const body = el("div", { className: "script-body", lang: "hi" },
+    s.ingredients?.length && el("div", { className: "ingredients" },
+      el("h3", { textContent: t().ingredients }),
+      el("ul", {}, ...s.ingredients.map((p) => el("li", { textContent: p })))),
     el("h3", { textContent: t().hook }),
     el("p", { className: "hook", textContent: s.hook }),
     el("h3", { textContent: t().script }),
@@ -330,7 +379,7 @@ function scriptCard(month, cat, { id, label, open }) {
     else speak(spokenText(s), listen);
   });
   const copy = el("button", { type: "button", className: "btn small", textContent: t().copy });
-  copy.addEventListener("click", () => copyText(scriptAsText(month, cat, s)));
+  copy.addEventListener("click", () => copyText(scriptAsText(context, s)));
 
   card.append(body, el("div", { className: "card-actions" },
     listen, copy,

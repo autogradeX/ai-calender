@@ -22,6 +22,7 @@ const KNOWLEDGE = {
   advisory: await readKnowledge("advisory.json"),
   schemes: await readKnowledge("schemes.json"),
   videos: await readKnowledge("video-scripts.json"),
+  natural: await readKnowledge("natural-pesticides.json").catch(() => ({ items: [] })),
 };
 
 const MIME = {

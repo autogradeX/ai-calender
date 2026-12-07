@@ -16,6 +16,7 @@
   --spice: #b5442b;
   --forestry: #1e6b4f;
   --scheme: #2563eb;
+  --natural: #5a8f29;
 
   --radius: 14px;
 }
@@ -36,6 +37,7 @@
     --spice: #e0684d;
     --forestry: #3fae85;
     --scheme: #6b9bff;
+    --natural: #8cc152;
   }
 }
 
@@ -62,6 +64,7 @@ a { color: var(--primary); }
 [data-cat="spice"] { --c: var(--spice); }
 [data-cat="forestry"] { --c: var(--forestry); }
 [data-cat="scheme"] { --c: var(--scheme); }
+[data-cat="natural"] { --c: var(--natural); }
 
 /* ---------- Top bar ---------- */
 .topbar {
@@ -142,6 +145,10 @@ a { color: var(--primary); }
   border-radius: 10px;
 }
 
+.safety { margin: 0; padding: 10px 14px; border-radius: 12px; background: #fff4cc; color: #5c4500; font-size: 14px; }
+.ingredients { background: color-mix(in srgb, var(--c) 8%, var(--surface)); border-radius: 10px; padding: 2px 12px 8px; margin-top: 10px; }
+.ingredients ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 3px; font-size: 14.5px; }
+
 /* Month tiles: one icon per month */
 .month-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
 .month-tile {
@@ -200,7 +207,8 @@ a { color: var(--primary); }
   text-decoration: none;
   font-size: 14px;
 }
-.category-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.category-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.cat-tile[data-cat="natural"] { background: color-mix(in srgb, var(--natural) 12%, var(--surface)); }
 .cat-tile {
   border: 2px solid transparent;
   background: var(--surface);
@@ -375,7 +383,8 @@ dialog form { display: flex; flex-direction: column; gap: 10px; }
   .month-icon { width: 58px; height: 58px; }
   .month-icon-top { height: 13px; }
   .month-icon-emoji { font-size: 28px; }
-  .category-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .cat-tile .label { font-size: 12px; }
   .jump-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .page-head h1 { font-size: 24px; }
   .script-card summary { padding: 10px 12px; gap: 10px; }
