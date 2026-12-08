@@ -97,20 +97,20 @@
         { "hi": "गर्मी के फूलों में नियमित सिंचाई करें; मोगरा-बेला की तुड़ाई करें।", "en": "Water summer flowers regularly; pick jasmine (mogra/bela)." }
       ],
       "vegetable": [
-        { "hi": "कद्दूवर्गीय फसलों में फल मक्खी के लिए फेरोमोन ट्रैप लगाएं; भिंडी-लौकी की तुड़ाई करें।", "en": "Set pheromone traps for fruit fly in gourds; harvest okra and bottle gourd." }
+        { "hi": "कद्दूवर्गीय फसलों में फल मक्खी के लिए क्यू-ल्यूर ट्रैप लगाएं; भिंडी-लौकी की तुड़ाई करें।", "en": "Set cue-lure traps for fruit fly in gourds; harvest okra and bottle gourd." }
       ],
       "spice": [
         { "hi": "खाली खेत की गहरी जुताई करें ताकि धूप से कीट-रोग नष्ट हों; हल्दी-अदरक के लिए खेत तैयार करें।", "en": "Deep-plough empty fields so the sun kills pests; prepare land for turmeric and ginger." }
       ],
       "forestry": [
-        { "hi": "तेंदूपत्ता, महुआ, साल बीज जैसे लघु वनोपज का संग्रहण करें; नर्सरी में छाया व सिंचाई दें।", "en": "Collect minor forest produce like tendu leaves, mahua and sal seed; shade and water the nursery." }
+        { "hi": "तेंदूपत्ता, महुआ, चार-चिरौंजी जैसे लघु वनोपज का संग्रहण करें; नर्सरी में छाया व सिंचाई दें।", "en": "Collect minor forest produce like tendu leaves, mahua and chironji; shade and water the nursery." }
       ]
     },
     "5": {
       "featured": {
         "fruit": { "emoji": "🥭", "hi": "आम", "en": "Mango" },
         "flower": { "emoji": "🌼", "hi": "गेंदा", "en": "Marigold" },
-        "vegetable": { "emoji": "🍅", "hi": "टमाटर (नर्सरी)", "en": "Tomato (nursery)" },
+        "vegetable": { "emoji": "🫛", "hi": "भिंडी", "en": "Okra" },
         "spice": { "emoji": "🫚", "hi": "अदरक", "en": "Ginger" },
         "forestry": { "emoji": "🌱", "hi": "वृक्षारोपण की तैयारी", "en": "Planting prep" },
         "scheme": { "scheme": "pmksy" }
@@ -266,7 +266,7 @@
         "flower": { "emoji": "💮", "hi": "गुलदाउदी", "en": "Chrysanthemum" },
         "vegetable": { "emoji": "🧅", "hi": "प्याज", "en": "Onion" },
         "spice": { "emoji": "🌿", "hi": "धनिया", "en": "Coriander" },
-        "forestry": { "emoji": "🌰", "hi": "साल बीज", "en": "Sal seed" },
+        "forestry": { "emoji": "🌳", "hi": "हर्रा", "en": "Harra (myrobalan)" },
         "scheme": { "scheme": "pmfby" }
       },
       "fruit": [
@@ -283,7 +283,7 @@
         { "hi": "धनिया-मेथी में सिंचाई करें; लहसुन में निराई करें।", "en": "Irrigate coriander and fenugreek; weed garlic." }
       ],
       "forestry": [
-        { "hi": "सागौन के बीज इकट्ठे करें और नर्सरी बुवाई की तैयारी करें; साल के छोटे पौधों को चराई और आग से बचाएं (साल का बीज मई-जून में गिरता है)।", "en": "Collect teak seed and prepare nursery beds; protect young sal plants from grazing and fire (sal seed falls in May-June)." }
+        { "hi": "हर्रा के पके फलों का संग्रहण शुरू करें; सागौन के बीज इकट्ठे करें और नर्सरी बुवाई की तैयारी करें; साल के छोटे पौधों को चराई और आग से बचाएं (साल का बीज मई-जून में गिरता है)।", "en": "Start collecting ripe harra fruit; collect teak seed and prepare nursery beds; protect young sal plants from grazing and fire (sal seed falls in May-June)." }
       ]
     },
     "12": {
@@ -306,7 +306,7 @@
         { "hi": "प्याज की रोपाई करें; टमाटर को सहारा दें; आलू में मिट्टी चढ़ाएं।", "en": "Transplant onion; stake tomato; earth up potatoes." }
       ],
       "spice": [
-        { "hi": "पत्तियां सूखने पर हल्दी और अदरक की खुदाई करें।", "en": "Dig turmeric and ginger once the leaves dry." }
+        { "hi": "पत्तियां सूखने पर अदरक की खुदाई करें; हल्दी की खुदाई ज़्यादातर जनवरी-फरवरी में करें।", "en": "Dig turmeric and ginger once the leaves dry." }
       ],
       "forestry": [
         { "hi": "पौधों को पाले से बचाएं; जंगल में आग से बचाव की तैयारी करें।", "en": "Protect saplings from frost; prepare for forest fire season." }
