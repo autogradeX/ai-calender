@@ -2,16 +2,16 @@
 
 A month-by-month horticulture guide for farmers, modelled on the 2026 wall calendar of **महात्मा गांधी उद्यानिकी एवं वानिकी विश्वविद्यालय, दुर्ग** (Mahatma Gandhi University of Horticulture and Forestry, Durg; [mguvv.ac.in](https://www.mguvv.ac.in)).
 
-Every month features one item in each of the wall calendar's six areas: **फल** (fruits), **फूल** (flowers), **सब्जी** (vegetables), **मसाले** (spices), **वानिकी** (forestry) and **सरकारी योजनाएं** (government schemes). Each of the 72 items has a ready-to-record **1–2 minute Hindi video script**.
+Every month features one item in each of the wall calendar's six areas: **फल** (fruits), **फूल** (flowers), **सब्जी** (vegetables), **मसाले** (spices), **वानिकी** (forestry) and **सरकारी योजनाएं** (government schemes). Each of the 72 items has practical Hindi guidance for farmers: what to do this month, how, and what to avoid.
 
 ## What the site does
 
 | Page | What it shows |
 |---|---|
 | Home (`/`) | 12 month tiles with that month's six featured items; the current month is highlighted. Category buttons open the year-long list for one category. |
-| Month (`/#m-10`) | The six items for that month, each with its video script: title, opening, narration, ending, on-screen text points and suggested shots. Buttons: **🔊 सुनें** (read aloud with the browser's free Hindi voice), **📋 कॉपी** (copy the whole script) and, for schemes, the official portal. Below: the month's main farm work. |
-| प्राकृतिक कीटनाशक (`/#natural`) | 10 natural pest and disease controls (नीमास्त्र, ब्रह्मास्त्र, अग्निअस्त्र, दशपर्णी अर्क, लहसुन-मिर्च घोल, नीम तेल, खट्टी छाछ, चिपचिपा ट्रैप, फल मक्खी ट्रैप, ट्राइकोडर्मा), each with ingredients, a safety note and a video script. |
-| Category (`/#c-fruit`) | The same scripts for one category across all 12 months, so a video series can be planned. |
+| Month (`/#m-10`) | The six items for that month. Tap one to open it: a short intro, **✅ मुख्य काम** (main tasks), **📖 विस्तार से जानकारी** (details) and **💡 याद रखें**. Buttons: **🔊 सुनें** (read aloud with the browser's free Hindi voice), **📤 शेयर करें** (share on WhatsApp with a link back), **▶️ वीडियो देखें** when a video link is added, and the official portal for schemes. Below: the month's main farm work. |
+| प्राकृतिक कीटनाशक (`/#natural`) | 10 natural pest and disease controls (नीमास्त्र, ब्रह्मास्त्र, अग्निअस्त्र, दशपर्णी अर्क, लहसुन-मिर्च घोल, नीम तेल, खट्टी छाछ, चिपचिपा ट्रैप, फल मक्खी ट्रैप, ट्राइकोडर्मा), each with ingredients, how to make and use it, and safety notes. |
+| Category (`/#c-fruit`) | The same information for one category across all 12 months. |
 
 Deep links open one script directly, e.g. `/#m-10-fruit` or `/#c-scheme-6`. The **🤖 AI सलाह** button opens [krishisakhi.com](https://krishisakhi.com), where the AI chat lives. The site is an installable PWA (📲 button) and works offline once opened.
 
@@ -93,7 +93,7 @@ The farm knowledge lives in plain JSON under `knowledge/` so university staff ca
 - `knowledge/advisory.json`: month-by-month work for each category for the Chhattisgarh plains. Each month also has a `featured` crop per category (and a scheme id for सरकारी योजनाएं), shown on the banner for the selected category. This is general starter advice; MGUVV scientists should review it and add varieties, doses and local timings.
 - `knowledge/schemes.json`: scheme names, short benefits and official portals.
 - `knowledge/natural-pesticides.json`: the 10 natural pesticide scripts, each with `ingredients` (traditional recipes; check quantities before recording).
-- `knowledge/video-scripts.json`: the 72 video scripts, `months["1".."12"][category]` = `{ title, hook, script[], closing, points[], shots[] }`. Written as a starter draft (organic/IPM advice, no pesticide doses, no invented scheme amounts or dates). Have MGUVV scientists check them before recording.
+- `knowledge/monthly-guide.json`: the farmer information for each month and category, `months["1".."12"][category]` = `{ title, hook (intro), points[] (main tasks), script[] (details), closing (remember), shots[] (not shown), video? }`. Add `"video": "https://..."` to an item to show a ▶️ वीडियो देखें button. Reviewed in December 2026 (see `docs/content-review-2026-12.md`); final sign-off by university experts is still recommended.
 
 The assistant receives this month's and next month's advice, upcoming holidays and the scheme list with every request, so edits there flow into its answers.
 

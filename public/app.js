@@ -1,4 +1,4 @@
-// Kisan monthly guide: 12 months x 6 categories, each with a 1-2 minute video script.
+// Kisan monthly guide: farmer information for 12 months x 6 categories, plus natural pesticides.
 //
 // Pages (hash routes):
 //   #              all months
@@ -11,7 +11,6 @@ const CATEGORIES = ["fruit", "flower", "vegetable", "spice", "forestry", "scheme
 const CATEGORY_EMOJI = { fruit: "🍎", flower: "🌸", vegetable: "🥦", spice: "🌶️", forestry: "🌳", scheme: "📜" };
 // One picture per month for the home screen (season / main festival).
 const SEASON_EMOJI = ["❄️", "🌸", "🌼", "☀️", "🥭", "🌦️", "🌧️", "🌱", "🌾", "🪔", "🍂", "🌫️"];
-const WORDS_PER_MINUTE = 140; // a calm Hindi narration pace
 
 const STRINGS = {
   hi: {
@@ -27,30 +26,29 @@ const STRINGS = {
     },
     natural: "प्राकृतिक कीटनाशक",
     naturalTitle: "प्राकृतिक कीटनाशक: घर पर बनाएं, खेत में अपनाएं",
-    naturalHint: "नीम, गौमूत्र, छाछ और ट्रैप से कीट-रोग की रोकथाम। हर उपाय की 1-2 मिनट की वीडियो स्क्रिप्ट।",
+    naturalHint: "नीम, गौमूत्र, छाछ और ट्रैप से कीट-रोग की रोकथाम: सामग्री, बनाने और इस्तेमाल का पूरा तरीका।",
     naturalSafety: "सावधानी: छिड़काव करते समय दस्ताने और मास्क पहनें, पहले कुछ पौधों पर परखें, और ज़्यादा प्रकोप में कृषि विज्ञान केंद्र या उद्यान विभाग से सलाह लें।",
     ingredients: "सामग्री",
     homeTitle: "माह चुनें",
-    homeHint: "किसी माह पर क्लिक करें: हर श्रेणी की 1-2 मिनट की वीडियो स्क्रिप्ट मिलेगी।",
+    homeHint: "किसी माह पर क्लिक करें: फल, फूल, सब्जी, मसाले, वानिकी और सरकारी योजनाओं की उस माह की पूरी जानकारी पाएं।",
     byCategory: "श्रेणी के अनुसार देखें",
     home: "← होम",
     thisMonth: "इस माह",
     allMonths: "← सभी माह",
     prevMonth: "‹ पिछला माह",
     nextMonth: "अगला माह ›",
-    categoryTitle: (c) => `${c}: पूरे साल की वीडियो सूची`,
+    categoryTitle: (c) => `${c}: पूरे साल की जानकारी`,
     monthTips: "इस माह के मुख्य कृषि कार्य",
-    hook: "शुरुआत",
-    script: "मुख्य बातें",
-    closing: "अंत",
-    points: "स्क्रीन पर लिखें",
-    shots: "क्या दिखाएं (शॉट)",
-    words: (w, m) => `${w} शब्द · लगभग ${m} मिनट`,
-    copy: "📋 स्क्रिप्ट कॉपी करें",
-    copied: "स्क्रिप्ट कॉपी हो गई",
+    points: "✅ मुख्य काम",
+    script: "📖 विस्तार से जानकारी",
+    closing: "💡 याद रखें",
+    share: "📤 शेयर करें",
+    video: "▶️ वीडियो देखें",
+    copied: "जानकारी कॉपी हो गई, अब WhatsApp पर भेजें",
+    fullInfo: "पूरी जानकारी",
     copyFailed: "कॉपी नहीं हो सकी। टेक्स्ट चुनकर कॉपी करें।",
     portal: "पोर्टल खोलें ↗",
-    noScript: "इस विषय की स्क्रिप्ट अभी उपलब्ध नहीं है।",
+    noScript: "इस विषय की जानकारी जल्द जोड़ी जाएगी।",
     scriptLang: "",
     listen: "🔊 सुनें",
     stopListening: "⏹ रोकें",
@@ -79,31 +77,30 @@ const STRINGS = {
     },
     natural: "Natural pesticides",
     naturalTitle: "Natural pesticides: make at home, use in the field",
-    naturalHint: "Pest and disease control with neem, cow urine, buttermilk and traps. A 1-2 minute video script for each.",
+    naturalHint: "Pest and disease control with neem, cow urine, buttermilk and traps: ingredients, how to make and how to use.",
     naturalSafety: "Caution: wear gloves and a mask while spraying, test on a few plants first, and for a heavy attack ask the Krishi Vigyan Kendra or horticulture department.",
     ingredients: "Ingredients",
     homeTitle: "Choose a month",
-    homeHint: "Click a month to get a 1-2 minute video script for every category.",
+    homeHint: "Click a month for that month's full guidance on fruits, flowers, vegetables, spices, forestry and government schemes.",
     byCategory: "View by category",
     home: "← Home",
     thisMonth: "This month",
     allMonths: "← All months",
     prevMonth: "‹ Previous",
     nextMonth: "Next ›",
-    categoryTitle: (c) => `${c}: videos for the whole year`,
+    categoryTitle: (c) => `${c}: guidance for the whole year`,
     monthTips: "Main farm work this month",
-    hook: "Opening",
-    script: "Main narration",
-    closing: "Ending",
-    points: "On-screen text",
-    shots: "What to film (shots)",
-    words: (w, m) => `${w} words · about ${m} min`,
-    copy: "📋 Copy script",
-    copied: "Script copied",
+    points: "✅ Main tasks",
+    script: "📖 In detail",
+    closing: "💡 Remember",
+    share: "📤 Share",
+    video: "▶️ Watch video",
+    copied: "Copied. Paste it in WhatsApp to share.",
+    fullInfo: "Full information",
     copyFailed: "Couldn't copy. Select the text and copy it.",
     portal: "Open portal ↗",
-    noScript: "No script for this topic yet.",
-    scriptLang: "Scripts are in Hindi, the language of the videos.",
+    noScript: "Information for this topic is coming soon.",
+    scriptLang: "The detailed information is in Hindi.",
     listen: "🔊 Listen",
     stopListening: "⏹ Stop",
     noHindiVoice: "No Hindi voice was found on this phone/browser. On Android: Settings → Text-to-speech → Google, download the Hindi voice. On a computer, use Chrome or Edge.",
@@ -154,22 +151,22 @@ function featuredItem(month, cat) {
   return { emoji: f.emoji, name: f[state.lang] };
 }
 
-const scriptFor = (month, cat) => state.knowledge.videos?.months?.[month]?.[cat] ?? null;
+const scriptFor = (month, cat) => state.knowledge.guide?.months?.[month]?.[cat] ?? null;
 const spokenText = (s) => [s.hook, ...s.script, s.closing].join("\n\n");
-const wordCount = (s) => spokenText(s).split(/\s+/).filter(Boolean).length;
 
-function scriptAsText(context, s) {
-  const h = STRINGS.hi;
+// Short text for sharing on WhatsApp: title, intro, main tasks and a link back to the page.
+function shareText(context, s, link) {
   return [
-    `${s.title}`,
+    `*${s.title}*`,
     `(${context})`,
     "",
-    ...(s.ingredients?.length ? [`[${h.ingredients}]`, ...s.ingredients.map((p) => `• ${p}`), ""] : []),
-    `[${h.hook}]`, s.hook, "",
-    `[${h.script}]`, ...s.script.flatMap((p) => [p, ""]),
-    `[${h.closing}]`, s.closing, "",
-    `[${h.points}]`, ...s.points.map((p) => `• ${p}`), "",
-    `[${h.shots}]`, ...s.shots.map((p) => `• ${p}`),
+    s.hook,
+    "",
+    ...(s.ingredients?.length ? [`${STRINGS.hi.ingredients}:`, ...s.ingredients.map((p) => `• ${p}`), ""] : []),
+    `${STRINGS.hi.points}:`,
+    ...s.points.map((p) => `• ${p}`),
+    "",
+    `${STRINGS.hi.fullInfo}: ${link}`,
   ].join("\n");
 }
 
@@ -279,20 +276,12 @@ function renderMonthPage(page, { month, open }) {
     el("a", { className: "btn small", href: `#m-${prev}`, textContent: `${t().prevMonth} (${t().months[prev - 1]})` }),
     el("a", { className: "btn small", href: `#m-${next}`, textContent: `(${t().months[next - 1]}) ${t().nextMonth}` })));
 
-  // Jump links to each card.
-  page.append(el("div", { className: "jump-row" }, ...CATEGORIES.map((cat) => {
-    const item = featuredItem(month, cat);
-    return el("a", { className: "jump", href: `#m-${month}-${cat}`, dataset: { cat } },
-      el("span", { className: "emoji", textContent: item?.emoji ?? CATEGORY_EMOJI[cat] }),
-      el("span", {}, el("small", { textContent: t().categories[cat] }), el("strong", { textContent: item?.name ?? "—" })));
-  })));
-
   if (t().scriptLang) page.append(el("p", { className: "note", textContent: t().scriptLang }));
   for (const cat of CATEGORIES) {
     page.append(monthCard(month, cat, {
       id: `card-${cat}`,
       label: t().featured[cat],
-      open: open ? open === cat : true,
+      open: open === cat,
     }));
   }
   page.append(monthTips(month));
@@ -349,43 +338,64 @@ function scriptCard({ item, s, cat, id, label, open, context }) {
     el("span", { className: "summary-text" },
       el("small", { textContent: label }),
       el("strong", { textContent: item?.name ?? "—" }),
-      s && el("span", { className: "video-title", textContent: `🎬 ${s.title}` })),
-    s && el("span", { className: "duration", textContent: `~${Math.max(1, Math.round((wordCount(s) / WORDS_PER_MINUTE) * 2) / 2)} min` })));
+      s && el("span", { className: "video-title", textContent: s.title }))));
 
   if (!s) {
     card.append(el("p", { className: "note", textContent: t().noScript }));
     return card;
   }
 
-  const words = wordCount(s);
-  const minutes = Math.round((words / WORDS_PER_MINUTE) * 10) / 10;
   const body = el("div", { className: "script-body", lang: "hi" },
+    el("p", { className: "hook", textContent: s.hook }),
     s.ingredients?.length && el("div", { className: "ingredients" },
       el("h3", { textContent: t().ingredients }),
       el("ul", {}, ...s.ingredients.map((p) => el("li", { textContent: p })))),
-    el("h3", { textContent: t().hook }),
-    el("p", { className: "hook", textContent: s.hook }),
+    el("div", { className: "key-tasks" },
+      el("h3", { textContent: t().points }),
+      el("ul", {}, ...s.points.map((p) => el("li", { textContent: p })))),
     el("h3", { textContent: t().script }),
     ...s.script.map((p) => el("p", { textContent: p })),
-    el("h3", { textContent: t().closing }),
-    el("p", { className: "closing", textContent: s.closing }),
-    el("div", { className: "extras" },
-      el("div", {}, el("h3", { textContent: t().points }), el("ul", {}, ...s.points.map((p) => el("li", { textContent: p })))),
-      el("div", {}, el("h3", { textContent: t().shots }), el("ul", {}, ...s.shots.map((p) => el("li", { textContent: p }))))));
+    el("div", { className: "remember" },
+      el("h3", { textContent: t().closing }),
+      el("p", { textContent: s.closing })));
 
   const listen = el("button", { type: "button", className: "btn small", textContent: t().listen });
   listen.addEventListener("click", () => {
     if (speakingButton === listen) stopSpeaking();
     else speak(spokenText(s), listen);
   });
-  const copy = el("button", { type: "button", className: "btn small", textContent: t().copy });
-  copy.addEventListener("click", () => copyText(scriptAsText(context, s)));
+  const share = el("button", { type: "button", className: "btn small", textContent: t().share });
+  share.addEventListener("click", () => {
+    const link = `${location.origin}/#${id.startsWith("card-") ? currentRoutePrefix() + id.slice(5) : ""}`;
+    shareInfo(s.title, shareText(context, s, link));
+  });
 
   card.append(body, el("div", { className: "card-actions" },
-    listen, copy,
-    item?.url && el("a", { className: "btn small", href: item.url, target: "_blank", rel: "noopener", textContent: t().portal }),
-    el("span", { className: "meta", textContent: t().words(words, minutes) })));
+    s.video && el("a", { className: "btn small primary", href: s.video, target: "_blank", rel: "noopener", textContent: t().video }),
+    listen, share,
+    item?.url && el("a", { className: "btn small", href: item.url, target: "_blank", rel: "noopener", textContent: t().portal })));
   return card;
+}
+
+// "#m-10" + "fruit" -> "m-10-fruit"; used to build a link straight to one card.
+function currentRoutePrefix() {
+  const r = parseRoute();
+  if (r.page === "month") return `m-${r.month}-`;
+  if (r.page === "category") return `c-${r.cat}-`;
+  if (r.page === "natural") return "natural-";
+  return "";
+}
+
+async function shareInfo(title, text) {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text });
+      return;
+    } catch (err) {
+      if (err?.name === "AbortError") return;
+    }
+  }
+  copyText(text);
 }
 
 function monthTips(month) {
