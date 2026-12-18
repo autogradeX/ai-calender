@@ -7,6 +7,10 @@
 //   #c-fruit       one category, all 12 months
 //   #c-fruit-10    one category, one month opened
 
+// The site currently shows only the natural pesticides page. Set to false to bring back
+// the months, categories and schemes (their data and pages are kept).
+const ONLY_NATURAL = true;
+
 const CATEGORIES = ["fruit", "flower", "vegetable", "spice", "forestry", "scheme"];
 const CATEGORY_EMOJI = { fruit: "🍎", flower: "🌸", vegetable: "🥦", spice: "🌶️", forestry: "🌳", scheme: "📜" };
 // One picture per month for the home screen (season / main festival).
@@ -174,12 +178,13 @@ function shareText(context, s, link) {
 
 function parseRoute() {
   const hash = decodeURIComponent(location.hash.slice(1));
-  let m = hash.match(/^m-(\d{1,2})(?:-([a-z]+))?$/);
+  let m = !ONLY_NATURAL && hash.match(/^m-(\d{1,2})(?:-([a-z]+))?$/);
   if (m && +m[1] >= 1 && +m[1] <= 12) return { page: "month", month: +m[1], open: CATEGORIES.includes(m[2]) ? m[2] : null };
-  m = hash.match(/^c-([a-z]+)(?:-(\d{1,2}))?$/);
+  m = !ONLY_NATURAL && hash.match(/^c-([a-z]+)(?:-(\d{1,2}))?$/);
   if (m && CATEGORIES.includes(m[1])) return { page: "category", cat: m[1], open: m[2] ? +m[2] : null };
   m = hash.match(/^natural(?:-([a-z-]+))?$/);
   if (m) return { page: "natural", open: m[1] ?? null };
+  if (ONLY_NATURAL) return { page: "natural", open: null };
   return { page: "home" };
 }
 
@@ -187,7 +192,8 @@ function parseRoute() {
 
 function renderStatic() {
   document.documentElement.lang = state.lang;
-  document.title = t().appName;
+  document.title = ONLY_NATURAL ? `${t().natural} · ${t().appName}` : t().appName;
+  $("ai-link").hidden = ONLY_NATURAL;
   for (const node of document.querySelectorAll("[data-i18n]")) {
     const value = t()[node.dataset.i18n];
     if (typeof value === "string") node.textContent = value;
@@ -261,7 +267,7 @@ function renderHome(page) {
 
 function pageHead(title, subtitle, backLabel = t().allMonths) {
   return el("div", { className: "page-head" },
-    el("a", { className: "btn small", href: "#", textContent: backLabel }),
+    backLabel && el("a", { className: "btn small", href: "#", textContent: backLabel }),
     el("h1", { textContent: title }),
     subtitle && el("p", { className: "sub", textContent: subtitle }));
 }
@@ -301,8 +307,8 @@ function renderCategoryPage(page, { cat, open }) {
 }
 
 function renderNaturalPage(page, { open }) {
-  page.append(pageHead(t().naturalTitle, t().naturalHint, t().home));
-  page.append(categoryChips("natural"));
+  page.append(pageHead(t().naturalTitle, t().naturalHint, ONLY_NATURAL ? null : t().home));
+  if (!ONLY_NATURAL) page.append(categoryChips("natural"));
   page.append(el("p", { className: "safety", textContent: t().naturalSafety }));
   if (t().scriptLang) page.append(el("p", { className: "note", textContent: t().scriptLang }));
   for (const n of state.knowledge.natural?.items ?? []) {

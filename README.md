@@ -6,6 +6,8 @@ Every month features one item in each of the wall calendar's six areas: **फल
 
 ## What the site does
 
+**Currently the site shows only the प्राकृतिक कीटनाशक page** (served at hortiextension.mguvv.org). Every other address opens that page too. The months, categories and schemes are hidden, not deleted: set `ONLY_NATURAL = false` at the top of `public/app.js` to bring them back.
+
 | Page | What it shows |
 |---|---|
 | Home (`/`) | 12 month tiles with that month's six featured items; the current month is highlighted. Category buttons open the year-long list for one category. |
