@@ -137,7 +137,7 @@ Categories: `fruit`, `flower`, `vegetable`, `spice`, `forestry`, `scheme`, `pers
 
 ## Videos
 
-Videos live in the private Cloud Storage folder `gs://mguvv.org/calendervideos/`. To attach one, upload the `.mp4` there and set `"video": "<file name>.mp4"` on the item in `knowledge/natural-pesticides.json` (or `monthly-guide.json`), then redeploy. A full `https://` link also works.
+Videos live in the private Cloud Storage folder `gs://mguvv.org/calendervideos/`. To attach one, upload the `.mp4` there and set `"video": "<file name>.mp4"` on the item in `knowledge/natural-pesticides.json` (or `monthly-guide.json`), then redeploy. A full `https://` link also works. Upright phone videos are shown in a tall 9:16 player when the file name contains `9x16`.
 
 The page plays `/videos/<file>`. The server answers with a redirect to a signed Cloud Storage link that expires after 6 hours, so the bucket stays private and the phone streams straight from Cloud Storage. Only files named in the knowledge data can be opened. `deploy.sh` gives the Cloud Run service account read access to the bucket (`VIDEO_BUCKET`, default `mguvv.org`) and permission to sign links. To serve from a public bucket or CDN instead, set `VIDEO_BASE_URL`.
 

@@ -434,3 +434,11 @@ dialog form { display: flex; flex-direction: column; gap: 10px; }
   margin: 1.6rem 0 0.4rem;
   font-size: 1.15rem;
 }
+/* Upright (9:16) phone videos: keep their shape instead of letterboxing. */
+.card-video.portrait {
+  aspect-ratio: 9 / 16;
+  width: auto;
+  height: min(75vh, 640px);
+  max-width: 100%;
+  margin-inline: auto;
+}

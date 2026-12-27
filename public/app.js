@@ -376,7 +376,7 @@ function scriptCard({ item, s, cat, id, label, open, context }) {
   }
 
   const body = el("div", { className: "script-body", lang: "hi" },
-    s.video && el("video", { className: "card-video", controls: true, preload: "none", playsInline: true, src: videoSrc(s.video) }),
+    s.video && el("video", { className: /9x16/i.test(s.video) ? "card-video portrait" : "card-video", controls: true, preload: "none", playsInline: true, src: videoSrc(s.video) }),
     el("p", { className: "hook", textContent: s.hook }),
     s.ingredients?.length && el("div", { className: "ingredients" },
       el("h3", { textContent: t().ingredients }),
