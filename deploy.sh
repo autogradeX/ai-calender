@@ -20,13 +20,15 @@ SECRET="${SECRET:-azure-openai-api-key}"
 AZURE_OPENAI_ENDPOINT="${AZURE_OPENAI_ENDPOINT:?Set AZURE_OPENAI_ENDPOINT, e.g. https://my-resource.openai.azure.com/}"
 AZURE_OPENAI_DEPLOYMENT="${AZURE_OPENAI_DEPLOYMENT:?Set AZURE_OPENAI_DEPLOYMENT to your model deployment name, e.g. gpt-4o}"
 OPENAI_API_VERSION="${OPENAI_API_VERSION:-2024-10-21}"
-ENV_VARS="DATA_FILE=/data/events.json,AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT},AZURE_OPENAI_DEPLOYMENT=${AZURE_OPENAI_DEPLOYMENT},OPENAI_API_VERSION=${OPENAI_API_VERSION}"
+VIDEO_BUCKET="${VIDEO_BUCKET:-mguvv.org}"        # videos are read from gs://$VIDEO_BUCKET/calendervideos/
+ENV_VARS="VIDEO_BUCKET=${VIDEO_BUCKET},DATA_FILE=/data/events.json,AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT},AZURE_OPENAI_DEPLOYMENT=${AZURE_OPENAI_DEPLOYMENT},OPENAI_API_VERSION=${OPENAI_API_VERSION}"
 
 gcloud config set project "$PROJECT_ID" >/dev/null
 
 echo "==> Enabling APIs"
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
-  artifactregistry.googleapis.com secretmanager.googleapis.com storage.googleapis.com
+  artifactregistry.googleapis.com secretmanager.googleapis.com storage.googleapis.com \
+  iamcredentials.googleapis.com
 
 PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
 RUN_SA="${RUN_SA:-${PROJECT_NUMBER}-compute@developer.gserviceaccount.com}"
@@ -37,6 +39,14 @@ if ! gcloud storage buckets describe "gs://$BUCKET" >/dev/null 2>&1; then
 fi
 gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" \
   --member="serviceAccount:$RUN_SA" --role=roles/storage.objectUser >/dev/null
+
+echo "==> Videos: read access to gs://$VIDEO_BUCKET and permission to sign short-lived links"
+# The bucket stays private: the app hands each viewer a signed link that expires after 6 hours.
+gcloud storage buckets add-iam-policy-binding "gs://$VIDEO_BUCKET" \
+  --member="serviceAccount:$RUN_SA" --role=roles/storage.objectViewer >/dev/null \
+  || echo "WARNING: could not grant read access on gs://$VIDEO_BUCKET; videos will not play until it is granted."
+gcloud iam service-accounts add-iam-policy-binding "$RUN_SA" \
+  --member="serviceAccount:$RUN_SA" --role=roles/iam.serviceAccountTokenCreator >/dev/null
 
 echo "==> Azure OpenAI API key in Secret Manager: $SECRET"
 if ! gcloud secrets describe "$SECRET" >/dev/null 2>&1; then

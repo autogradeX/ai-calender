@@ -338,6 +338,84 @@ function sendJson(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
+// ---------- Videos ----------
+// The videos live in a private Cloud Storage folder. /videos/<file> answers with a redirect to a
+// short-lived signed link, so the phone streams straight from Cloud Storage (seeking works) and
+// the bucket stays private. Only files named in the knowledge data can be opened.
+const VIDEO_BUCKET = process.env.VIDEO_BUCKET || "mguvv.org";
+const VIDEO_PREFIX = process.env.VIDEO_PREFIX ?? "calendervideos/";
+// Optional: a public base URL (e.g. a CDN). When set, /videos/<file> redirects there instead.
+const VIDEO_BASE_URL = process.env.VIDEO_BASE_URL || "";
+const VIDEO_LINK_SECONDS = 6 * 3600;
+const VIDEO_FILES = new Set(
+  [...(KNOWLEDGE.natural.items ?? []), ...Object.values(KNOWLEDGE.guide.months ?? {}).flatMap((m) => Object.values(m))]
+    .map((item) => item?.video)
+    .filter((v) => typeof v === "string" && !/^https?:/.test(v)),
+);
+const METADATA = "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default";
+const signedLinks = new Map();
+
+// RFC 3986 encoding, as Cloud Storage V4 signing expects.
+const rfc3986 = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+
+async function metadata(pathSuffix) {
+  const res = await fetch(`${METADATA}/${pathSuffix}`, { headers: { "Metadata-Flavor": "Google" }, signal: AbortSignal.timeout(3000) });
+  if (!res.ok) throw new Error(`metadata ${pathSuffix}: ${res.status}`);
+  return pathSuffix === "token" ? (await res.json()).access_token : res.text();
+}
+
+// V4 signed URL, signed with the Cloud Run service account through the IAM signBlob API
+// (needs roles/iam.serviceAccountTokenCreator on itself; see deploy.sh).
+async function signVideoUrl(file) {
+  const [email, token] = await Promise.all([metadata("email"), metadata("token")]);
+  const now = new Date();
+  const datetime = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const date = datetime.slice(0, 8);
+  const scope = `${date}/auto/storage/goog4_request`;
+  const objectPath = `/${VIDEO_BUCKET}/${(VIDEO_PREFIX + file).split("/").map(rfc3986).join("/")}`;
+  const query = [
+    ["X-Goog-Algorithm", "GOOG4-RSA-SHA256"],
+    ["X-Goog-Credential", `${email}/${scope}`],
+    ["X-Goog-Date", datetime],
+    ["X-Goog-Expires", String(VIDEO_LINK_SECONDS)],
+    ["X-Goog-SignedHeaders", "host"],
+  ].map(([k, v]) => `${rfc3986(k)}=${rfc3986(v)}`).sort().join("&");
+  const canonical = ["GET", objectPath, query, "host:storage.googleapis.com", "", "host", "UNSIGNED-PAYLOAD"].join("\n");
+  const stringToSign = ["GOOG4-RSA-SHA256", datetime, scope, crypto.createHash("sha256").update(canonical).digest("hex")].join("\n");
+  const res = await fetch(`https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${encodeURIComponent(email)}:signBlob`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ payload: Buffer.from(stringToSign).toString("base64") }),
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!res.ok) throw new Error(`signBlob ${res.status}: ${await res.text()}`);
+  const signature = Buffer.from((await res.json()).signedBlob, "base64").toString("hex");
+  return `https://storage.googleapis.com${objectPath}?${query}&X-Goog-Signature=${signature}`;
+}
+
+async function videoUrl(file) {
+  if (VIDEO_BASE_URL) return `${VIDEO_BASE_URL.replace(/\/+$/, "")}/${rfc3986(file)}`;
+  const cached = signedLinks.get(file);
+  if (cached && cached.expires > Date.now()) return cached.url;
+  const url = await signVideoUrl(file);
+  // Hand the same link out for 5 of its 6 hours, so a viewer always has an hour to watch.
+  signedLinks.set(file, { url, expires: Date.now() + (VIDEO_LINK_SECONDS - 3600) * 1000 });
+  return url;
+}
+
+async function serveVideo(res, file) {
+  if (!VIDEO_FILES.has(file)) throw new HttpError(404, "Not found");
+  let url;
+  try {
+    url = await videoUrl(file);
+  } catch (err) {
+    console.error("Video link failed:", err.message);
+    throw new HttpError(503, "वीडियो अभी उपलब्ध नहीं है। / Video is not available right now.");
+  }
+  res.writeHead(302, { Location: url, "Cache-Control": "private, max-age=3600" });
+  res.end();
+}
+
 async function serveStatic(req, res, pathname) {
   const rel = pathname === "/" ? "index.html" : decodeURIComponent(pathname).replace(/^\/+/, "");
   const filePath = path.join(PUBLIC_DIR, rel);
@@ -408,6 +486,9 @@ async function handle(req, res) {
       language: body.language,
     });
     return sendJson(res, 200, result);
+  }
+  if (pathname.startsWith("/videos/") && (req.method === "GET" || req.method === "HEAD")) {
+    return serveVideo(res, decodeURIComponent(pathname.slice("/videos/".length)));
   }
   if (pathname.startsWith("/api/")) throw new HttpError(404, "Not found");
   if (req.method !== "GET") throw new HttpError(405, "Method not allowed");

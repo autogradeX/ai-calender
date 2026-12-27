@@ -408,3 +408,29 @@ dialog form { display: flex; flex-direction: column; gap: 10px; }
 @media (max-width: 380px) {
   #ai-link { display: none; }
 }
+
+/* ---------- Videos and natural page groups ---------- */
+.card-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: 10px;
+  margin: 0 0 0.9rem;
+}
+.video-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: #c62828;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.group-title {
+  margin: 1.6rem 0 0.4rem;
+  font-size: 1.15rem;
+}

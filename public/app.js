@@ -29,8 +29,8 @@ const STRINGS = {
       spice: "इस माह का मसाला", forestry: "इस माह (वानिकी)", scheme: "इस माह की योजना",
     },
     natural: "प्राकृतिक कीटनाशक",
-    naturalTitle: "प्राकृतिक कीटनाशक: घर पर बनाएं, खेत में अपनाएं",
-    naturalHint: "नीम, गौमूत्र, छाछ और ट्रैप से कीट-रोग की रोकथाम: सामग्री, बनाने और इस्तेमाल का पूरा तरीका।",
+    naturalTitle: "प्राकृतिक कीटनाशक और प्राकृतिक खेती",
+    naturalHint: "घर पर बनने वाले कीटनाशक, बीजामृत, जीवामृत, मल्चिंग और सहफसली खेती: सामग्री, बनाने और इस्तेमाल का पूरा तरीका, वीडियो के साथ।",
     naturalSafety: "सावधानी: छिड़काव करते समय दस्ताने और मास्क पहनें, पहले कुछ पौधों पर परखें, और ज़्यादा प्रकोप में कृषि विज्ञान केंद्र या उद्यान विभाग से सलाह लें।",
     ingredients: "सामग्री",
     homeTitle: "माह चुनें",
@@ -48,6 +48,10 @@ const STRINGS = {
     closing: "💡 याद रखें",
     share: "📤 शेयर करें",
     video: "▶️ वीडियो देखें",
+    hasVideo: "▶️ वीडियो",
+    pestGroup: "🐛 प्राकृतिक कीटनाशक",
+    farmingGroup: "🌱 प्राकृतिक खेती के तरीके",
+    farmingHint: "बीज उपचार, मिट्टी को उपजाऊ बनाने वाले घोल, सही सिंचाई, मल्चिंग और सहफसली खेती।",
     copied: "जानकारी कॉपी हो गई, अब WhatsApp पर भेजें",
     fullInfo: "पूरी जानकारी",
     copyFailed: "कॉपी नहीं हो सकी। टेक्स्ट चुनकर कॉपी करें।",
@@ -80,8 +84,8 @@ const STRINGS = {
       spice: "Spice of the month", forestry: "Forestry this month", scheme: "Scheme of the month",
     },
     natural: "Natural pesticides",
-    naturalTitle: "Natural pesticides: make at home, use in the field",
-    naturalHint: "Pest and disease control with neem, cow urine, buttermilk and traps: ingredients, how to make and how to use.",
+    naturalTitle: "Natural pesticides and natural farming",
+    naturalHint: "Home-made pesticides, Beejamrit, Jeevamrit, mulching and intercropping: ingredients, how to make and how to use, with videos.",
     naturalSafety: "Caution: wear gloves and a mask while spraying, test on a few plants first, and for a heavy attack ask the Krishi Vigyan Kendra or horticulture department.",
     ingredients: "Ingredients",
     homeTitle: "Choose a month",
@@ -99,6 +103,10 @@ const STRINGS = {
     closing: "💡 Remember",
     share: "📤 Share",
     video: "▶️ Watch video",
+    hasVideo: "▶️ Video",
+    pestGroup: "🐛 Natural pesticides",
+    farmingGroup: "🌱 Natural farming practices",
+    farmingHint: "Seed treatment, soil tonics, right watering, mulching and intercropping.",
     copied: "Copied. Paste it in WhatsApp to share.",
     fullInfo: "Full information",
     copyFailed: "Couldn't copy. Select the text and copy it.",
@@ -311,19 +319,35 @@ function renderNaturalPage(page, { open }) {
   if (!ONLY_NATURAL) page.append(categoryChips("natural"));
   page.append(el("p", { className: "safety", textContent: t().naturalSafety }));
   if (t().scriptLang) page.append(el("p", { className: "note", textContent: t().scriptLang }));
-  for (const n of state.knowledge.natural?.items ?? []) {
-    const name = state.lang === "hi" ? n.hi : n.en;
-    page.append(scriptCard({
+  const items = state.knowledge.natural?.items ?? [];
+  const groups = [
+    { key: "pest", title: t().pestGroup, hint: null },
+    { key: "farming", title: t().farmingGroup, hint: t().farmingHint },
+  ];
+  for (const g of groups) {
+    const list = items.filter((n) => (n.group ?? "pest") === g.key);
+    if (!list.length) continue;
+    page.append(el("h2", { className: "group-title", id: `group-${g.key}`, textContent: g.title }));
+    if (g.hint) page.append(el("p", { className: "note", textContent: g.hint }));
+    for (const n of list) page.append(naturalCard(n, open));
+  }
+}
+
+function naturalCard(n, open) {
+  const name = state.lang === "hi" ? n.hi : n.en;
+  return scriptCard({
       item: { emoji: n.emoji, name },
       s: n,
       cat: "natural",
       id: `card-${n.id}`,
       label: n.useHi,
-      open: open === n.id,
-      context: `${STRINGS.hi.natural} · ${n.hi}`,
-    }));
-  }
+    open: open === n.id,
+    context: `${STRINGS.hi.natural} · ${n.hi}`,
+  });
 }
+
+// "Neemastra.mp4" -> "/videos/Neemastra.mp4"; full https links are used as they are.
+const videoSrc = (v) => (/^https?:/.test(v) ? v : `/videos/${encodeURIComponent(v)}`);
 
 function monthCard(month, cat, opts) {
   const item = featuredItem(month, cat);
@@ -343,7 +367,7 @@ function scriptCard({ item, s, cat, id, label, open, context }) {
     el("span", { className: "emoji", textContent: item?.emoji ?? CATEGORY_EMOJI[cat] }),
     el("span", { className: "summary-text" },
       el("small", { textContent: label }),
-      el("strong", { textContent: item?.name ?? "—" }),
+      el("strong", {}, item?.name ?? "—", s?.video && el("span", { className: "video-badge", textContent: t().hasVideo })),
       s && el("span", { className: "video-title", textContent: s.title }))));
 
   if (!s) {
@@ -352,6 +376,7 @@ function scriptCard({ item, s, cat, id, label, open, context }) {
   }
 
   const body = el("div", { className: "script-body", lang: "hi" },
+    s.video && el("video", { className: "card-video", controls: true, preload: "none", playsInline: true, src: videoSrc(s.video) }),
     el("p", { className: "hook", textContent: s.hook }),
     s.ingredients?.length && el("div", { className: "ingredients" },
       el("h3", { textContent: t().ingredients }),
@@ -376,8 +401,10 @@ function scriptCard({ item, s, cat, id, label, open, context }) {
     shareInfo(s.title, shareText(context, s, link));
   });
 
+  // Stop the video when its card is closed.
+  card.addEventListener("toggle", () => { if (!card.open) card.querySelector("video")?.pause(); });
+
   card.append(body, el("div", { className: "card-actions" },
-    s.video && el("a", { className: "btn small primary", href: s.video, target: "_blank", rel: "noopener", textContent: t().video }),
     listen, share,
     item?.url && el("a", { className: "btn small", href: item.url, target: "_blank", rel: "noopener", textContent: t().portal })));
   return card;

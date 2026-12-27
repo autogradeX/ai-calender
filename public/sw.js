@@ -1,6 +1,6 @@
 // Service worker: makes the app installable and usable offline.
 // Bump VERSION whenever app files change so phones pick up the new version.
-const VERSION = "v9";
+const VERSION = "v10";
 const SHELL_CACHE = `shell-${VERSION}`;
 const DATA_CACHE = `data-${VERSION}`;
 
@@ -56,6 +56,8 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Videos are large and stream from Cloud Storage: never cache them.
+  if (url.pathname.startsWith("/videos/")) return;
 
   if (request.mode === "navigate") {
     // Always try for the latest page; fall back to the cached app when offline.

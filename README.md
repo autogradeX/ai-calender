@@ -11,7 +11,7 @@ Every month features one item in each of the wall calendar's six areas: **फल
 | Page | What it shows |
 |---|---|
 | Home (`/`) | 12 month tiles with that month's six featured items; the current month is highlighted. Category buttons open the year-long list for one category. |
-| Month (`/#m-10`) | The six items for that month. Tap one to open it: a short intro, **✅ मुख्य काम** (main tasks), **📖 विस्तार से जानकारी** (details) and **💡 याद रखें**. Buttons: **🔊 सुनें** (read aloud with the browser's free Hindi voice), **📤 शेयर करें** (share on WhatsApp with a link back), **▶️ वीडियो देखें** when a video link is added, and the official portal for schemes. Below: the month's main farm work. |
+| Month (`/#m-10`) | The six items for that month. Tap one to open it: a short intro, **✅ मुख्य काम** (main tasks), **📖 विस्तार से जानकारी** (details) and **💡 याद रखें**. Buttons: **🔊 सुनें** (read aloud with the browser's free Hindi voice), **📤 शेयर करें** (share on WhatsApp with a link back), a video player at the top when the item has a video, and the official portal for schemes. Below: the month's main farm work. |
 | प्राकृतिक कीटनाशक (`/#natural`) | 10 natural pest and disease controls (नीमास्त्र, ब्रह्मास्त्र, अग्निअस्त्र, दशपर्णी अर्क, लहसुन-मिर्च घोल, नीम तेल, खट्टी छाछ, चिपचिपा ट्रैप, फल मक्खी ट्रैप, ट्राइकोडर्मा), each with ingredients, how to make and use it, and safety notes. |
 | Category (`/#c-fruit`) | The same information for one category across all 12 months. |
 
@@ -95,7 +95,7 @@ The farm knowledge lives in plain JSON under `knowledge/` so university staff ca
 - `knowledge/advisory.json`: month-by-month work for each category for the Chhattisgarh plains. Each month also has a `featured` crop per category (and a scheme id for सरकारी योजनाएं), shown on the banner for the selected category. This is general starter advice; MGUVV scientists should review it and add varieties, doses and local timings.
 - `knowledge/schemes.json`: scheme names, short benefits and official portals.
 - `knowledge/natural-pesticides.json`: the 10 natural pesticide scripts, each with `ingredients` (traditional recipes; check quantities before recording).
-- `knowledge/monthly-guide.json`: the farmer information for each month and category, `months["1".."12"][category]` = `{ title, hook (intro), points[] (main tasks), script[] (details), closing (remember), shots[] (not shown), video? }`. Add `"video": "https://..."` to an item to show a ▶️ वीडियो देखें button. Reviewed in December 2026 (see `docs/content-review-2026-12.md`); final sign-off by university experts is still recommended.
+- `knowledge/monthly-guide.json`: the farmer information for each month and category, `months["1".."12"][category]` = `{ title, hook (intro), points[] (main tasks), script[] (details), closing (remember), shots[] (not shown), video? }`. Add `"video"` to an item to show a video player in its card (see Videos below). Reviewed in December 2026 (see `docs/content-review-2026-12.md`); final sign-off by university experts is still recommended.
 
 The assistant receives this month's and next month's advice, upcoming holidays and the scheme list with every request, so edits there flow into its answers.
 
@@ -134,3 +134,11 @@ Task shape:
 ```
 
 Categories: `fruit`, `flower`, `vegetable`, `spice`, `forestry`, `scheme`, `personal`. Timed tasks use local `YYYY-MM-DDTHH:mm`; all-day tasks use `YYYY-MM-DD` with an inclusive end date.
+
+## Videos
+
+Videos live in the private Cloud Storage folder `gs://mguvv.org/calendervideos/`. To attach one, upload the `.mp4` there and set `"video": "<file name>.mp4"` on the item in `knowledge/natural-pesticides.json` (or `monthly-guide.json`), then redeploy. A full `https://` link also works.
+
+The page plays `/videos/<file>`. The server answers with a redirect to a signed Cloud Storage link that expires after 6 hours, so the bucket stays private and the phone streams straight from Cloud Storage. Only files named in the knowledge data can be opened. `deploy.sh` gives the Cloud Run service account read access to the bucket (`VIDEO_BUCKET`, default `mguvv.org`) and permission to sign links. To serve from a public bucket or CDN instead, set `VIDEO_BASE_URL`.
+
+The natural page has two groups: 🐛 प्राकृतिक कीटनाशक (`"group": "pest"`) and 🌱 प्राकृतिक खेती के तरीके (`"group": "farming"`: बीजामृत, जीवामृत, घनजीवामृत, पंचगव्य, वाफसा, मल्चिंग, सहफसली खेती).
